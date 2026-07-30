@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lemmy 数据可视化平台</title>
+  </head>
+  <body>
+    <div id="app">
+      <!-- 侧边栏导航 -->
+      <aside class="sidebar">
+        <div class="logo">
+          <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="logo-text">Lemmy Analytics</span>
+        </div>
+        <nav class="nav-menu">
+          <button class="nav-item active" data-tab="dashboard">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+              <rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+              <rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+              <rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <span>数据采集</span>
+          </button>
+          <button class="nav-item" data-tab="visualization">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none">
+              <path d="M3 3V21H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M18 9L13 14L9 10L3 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>数据可视化</span>
+          </button>
+          <button class="nav-item" data-tab="query">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" stroke="currentColor" stroke-width="2"/>
+              <line x1="9" y1="9" x2="15" y2="9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <line x1="9" y1="15" x2="15" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span>数据查询</span>
+          </button>
+          <button class="nav-item" data-tab="logs">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none">
+              <path d="M14 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V8L14 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M14 2V8H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M16 13H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M16 17H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M10 9H9H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>运行日志</span>
+          </button>
+        </nav>
+        <div class="sidebar-footer">
+          <button class="help-button" id="btn-help" title="使用说明">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+              <path d="M9.09 9C9.3251 8.33167 9.78915 7.76811 10.4 7.40913C11.0108 7.05016 11.7289 6.91894 12.4272 7.03871C13.1255 7.15849 13.7588 7.52152 14.2151 8.06353C14.6713 8.60553 14.9211 9.29152 14.92 10C14.92 12 11.92 13 11.92 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="17" r="0.5" fill="currentColor" stroke="currentColor"/>
+            </svg>
+            <span>使用说明</span>
+          </button>
+          <div class="status-indicator">
+            <span class="status-dot" id="backend-status"></span>
+            <span class="status-text">后端连接中...</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 主内容区 -->
+      <div class="main-wrapper">
+        <header class="top-header">
+          <div class="header-left">
+            <h1 class="page-title" id="page-title">数据采集中心</h1>
+            <p class="page-subtitle" id="page-subtitle">配置并执行 Lemmy 数据采集任务</p>
+          </div>
+        </header>
+
+        <main class="content tab-content active" data-content="dashboard">
+          <!-- 操作卡片区 -->
+          <div class="cards-grid">
+            <div class="card action-card">
+              <div class="card-header">
+                <div class="card-icon collect-icon">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M21 15V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M7 10L12 15L17 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 15V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div class="card-title-group">
+                  <h3 class="card-title">数据采集</h3>
+                  <p class="card-desc">从 Lemmy 实例拉取社区和帖子数据</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label class="form-label">
+                    <svg class="label-icon" viewBox="0 0 24 24" fill="none">
+                      <path d="M17 21V19C17 17.9391 16.5786 16.9217 15.8284 16.1716C15.0783 15.4214 14.0609 15 13 15H5C3.93913 15 2.92172 15.4214 2.17157 16.1716C1.42143 16.9217 1 17.9391 1 19V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="2"/>
+                      <path d="M23 21V19C22.9993 18.1137 22.7044 17.2528 22.1614 16.5523C21.6184 15.8519 20.8581 15.3516 20 15.13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M16 3.13C16.8604 3.35031 17.623 3.85071 18.1676 4.55232C18.7122 5.25392 19.0078 6.11683 19.0078 7.005C19.0078 7.89318 18.7122 8.75608 18.1676 9.45769C17.623 10.1593 16.8604 10.6597 16 10.88" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    社区页数
+                    <span class="form-hint">(每页20个社区)</span>
+                  </label>
+                  <input type="number" id="input-community-pages" class="form-input" value="2" min="1" max="10" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">
+                    <svg class="label-icon" viewBox="0 0 24 24" fill="none">
+                      <path d="M14 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V8L14 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M14 2V8H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    帖子页数
+                    <span class="form-hint">(每个社区采集的帖子页数)</span>
+                  </label>
+                  <input type="number" id="input-post-pages" class="form-input" value="2" min="1" max="10" />
+                </div>
+                <div class="estimate-info" id="estimate-info">
+                  <svg class="info-icon" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                    <path d="M12 16V12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="12" cy="8" r="0.5" fill="currentColor" stroke="currentColor"/>
+                  </svg>
+                  <span>预计采集：<strong id="estimate-communities">40</strong> 个社区，<strong id="estimate-posts">1600</strong> 个帖子</span>
+                </div>
+                <div class="status-message" id="collect-status">
+                  <svg class="status-icon" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                    <path d="M12 6V12L16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                  <span>准备就绪，点击下方按钮开始采集</span>
+                </div>
+              </div>
+              <div class="card-footer">
+                <button id="btn-collect" class="btn btn-primary" type="button">
+                  <svg class="btn-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 5L19 12L12 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  开始采集
+                </button>
+              </div>
+            </div>
+
+            <div class="card action-card">
+              <div class="card-header">
+                <div class="card-icon stats-icon">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M3 3V21H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M18 9L13 14L9 10L3 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div class="card-title-group">
+                  <h3 class="card-title">数据统计</h3>
+                  <p class="card-desc">查看当前数据库中的数据量</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="stats-display" id="db-stats">
+                  <div class="stat-box">
+                    <span class="stat-number empty" id="db-communities">点击刷新</span>
+                    <span class="stat-label">社区总数</span>
+                  </div>
+                  <div class="stat-box">
+                    <span class="stat-number empty" id="db-posts">点击刷新</span>
+                    <span class="stat-label">帖子总数</span>
+                  </div>
+                  <div class="stat-box">
+                    <span class="stat-number empty" id="db-avg-posts">点击刷新</span>
+                    <span class="stat-label">平均帖子/社区</span>
+                  </div>
+                  <div class="stat-box">
+                    <span class="stat-number empty" id="db-total-score">点击刷新</span>
+                    <span class="stat-label">总点赞数</span>
+                  </div>
+                </div>
+              </div>
+              <div class="card-footer">
+                <button id="btn-db-stats" class="btn btn-secondary" type="button">
+                  <svg class="btn-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M1 12S5 4 12 4s11 8 11 8-4 8-11 8S1 12 1 12z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+                  </svg>
+                  刷新统计
+                </button>
+              </div>
+            </div>
+
+            <div class="card action-card danger-card">
+              <div class="card-header">
+                <div class="card-icon danger-icon">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M3 6H5H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M8 6V4C8 3.46957 8.21071 2.96086 8.58579 2.58579C8.96086 2.21071 9.46957 2 10 2H14C14.5304 2 15.0391 2.21071 15.4142 2.58579C15.7893 2.96086 16 3.46957 16 4V6M19 6V20C19 20.5304 18.7893 21.0391 18.4142 21.4142C18.0391 21.7893 17.5304 22 17 22H7C6.46957 22 5.96086 21.7893 5.58579 21.4142C5.21071 21.0391 5 20.5304 5 20V6H19Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div class="card-title-group">
+                  <h3 class="card-title">清空数据</h3>
+                  <p class="card-desc">删除所有采集的社区和帖子数据</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="clear-info-list">
+                  <div class="clear-info-item">
+                    <svg class="clear-info-icon" viewBox="0 0 24 24" fill="none">
+                      <path d="M17 21V19C17 17.9391 16.5786 16.9217 15.8284 16.1716C15.0783 15.4214 14.0609 15 13 15H5C3.93913 15 2.92172 15.4214 2.17157 16.1716C1.42143 16.9217 1 17.9391 1 19V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                    <span>清空所有社区数据</span>
+                  </div>
+                  <div class="clear-info-item">
+                    <svg class="clear-info-icon" viewBox="0 0 24 24" fill="none">
+                      <path d="M14 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V8L14 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M14 2V8H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>清空所有帖子数据</span>
+                  </div>
+                  <div class="clear-info-item">
+                    <svg class="clear-info-icon" viewBox="0 0 24 24" fill="none">
+                      <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                      <path d="M12 6V12L16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <span>重置统计信息</span>
+                  </div>
+                </div>
+                <div class="warning-message" style="margin-top: var(--spacing-md);">
+                  <svg class="warning-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M10.29 3.86L1.82 18C1.64537 18.3024 1.55296 18.6453 1.55199 18.9945C1.55101 19.3437 1.64151 19.6871 1.81445 19.9905C1.98738 20.2939 2.23675 20.5467 2.53773 20.7239C2.83871 20.9011 3.18082 20.9962 3.53 21H20.47C20.8192 20.9962 21.1613 20.9011 21.4623 20.7239C21.7633 20.5467 22.0126 20.2939 22.1856 19.9905C22.3585 19.6871 22.449 19.3437 22.448 18.9945C22.447 18.6453 22.3546 18.3024 22.18 18L13.71 3.86C13.5317 3.56611 13.2807 3.32312 12.9812 3.15448C12.6817 2.98585 12.3437 2.89725 12 2.89725C11.6563 2.89725 11.3183 2.98585 11.0188 3.15448C10.7193 3.32312 10.4683 3.56611 10.29 3.86Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 9V13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="17" r="0.5" fill="currentColor" stroke="currentColor"/>
+                  </svg>
+                  <span>此操作不可恢复，请谨慎操作</span>
+                </div>
+                <p class="clear-status" id="clear-status"></p>
+              </div>
+              <div class="card-footer">
+                <button id="btn-clear-data" class="btn btn-danger" type="button">
+                  <svg class="btn-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M3 6H5H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M19 6V20C19 20.5304 18.7893 21.0391 18.4142 21.4142C18.0391 21.7893 17.5304 22 17 22H7C6.46957 22 5.96086 21.7893 5.58579 21.4142C5.21071 21.0391 5 20.5304 5 20V6H19Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  清空所有数据
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 数据采集流程展示 - 图片滚动 -->
+          <div class="showcase-section">
+            <h2 class="showcase-title">数据采集流程展示</h2>
+            <p class="showcase-subtitle">了解 Lemmy 数据采集的完整流程</p>
+
+            <div class="image-carousel">
+              <div class="carousel-track">
+                <!-- 图片1: 数据采集 -->
+                <div class="carousel-item">
+                  <div class="carousel-image">
+                    <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                        <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                          <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                        </linearGradient>
+                      </defs>
+                      <rect width="400" height="300" fill="#f0f4f8"/>
+                      <circle cx="200" cy="150" r="80" fill="url(#grad1)" opacity="0.2"/>
+                      <path d="M200 90 L200 210 M140 150 L260 150" stroke="url(#grad1)" stroke-width="8" stroke-linecap="round"/>
+                      <circle cx="200" cy="90" r="12" fill="url(#grad1)"/>
+                      <circle cx="200" cy="210" r="12" fill="url(#grad1)"/>
+                      <circle cx="140" cy="150" r="12" fill="url(#grad1)"/>
+                      <circle cx="260" cy="150" r="12" fill="url(#grad1)"/>
+                      <text x="200" y="270" text-anchor="middle" font-size="20" font-weight="bold" fill="#334155">数据采集</text>
+                    </svg>
+                  </div>
+                  <div class="carousel-caption">
+                    <h3>步骤 1: 数据采集</h3>
+                    <p>从 Lemmy 实例获取社区和帖子数据</p>
+                  </div>
+                </div>
+
+                <!-- 图片2: API 请求 -->
+                <div class="carousel-item">
+                  <div class="carousel-image">
+                    <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                        <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" style="stop-color:#4facfe;stop-opacity:1" />
+                          <stop offset="100%" style="stop-color:#00f2fe;stop-opacity:1" />
+                        </linearGradient>
+                      </defs>
+                      <rect width="400" height="300" fill="#f0f4f8"/>
+                      <rect x="50" y="80" width="120" height="140" rx="10" fill="url(#grad2)" opacity="0.3"/>
+                      <rect x="230" y="80" width="120" height="140" rx="10" fill="url(#grad2)" opacity="0.3"/>
+                      <path d="M170 150 L230 150" stroke="url(#grad2)" stroke-width="6" stroke-dasharray="10,5"/>
+                      <polygon points="230,150 220,145 220,155" fill="url(#grad2)"/>
+                      <text x="200" y="270" text-anchor="middle" font-size="20" font-weight="bold" fill="#334155">API 请求</text>
+                    </svg>
+                  </div>
+                  <div class="carousel-caption">
+                    <h3>步骤 2: API 请求</h3>
+                    <p>通过 RESTful API 与服务器通信</p>
+                  </div>
+                </div>
+
+                <!-- 图片3: 数据处理 -->
+                <div class="carousel-item">
+                  <div class="carousel-image">
+                    <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                        <linearGradient id="grad3" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" style="stop-color:#fa709a;stop-opacity:1" />
+                          <stop offset="100%" style="stop-color:#fee140;stop-opacity:1" />
+                        </linearGradient>
+                      </defs>
+                      <rect width="400" height="300" fill="#f0f4f8"/>
+                      <circle cx="200" cy="120" r="50" fill="url(#grad3)" opacity="0.3"/>
+                      <rect x="120" y="170" width="50" height="50" rx="5" fill="url(#grad3)" opacity="0.5"/>
+                      <rect x="180" y="170" width="50" height="50" rx="5" fill="url(#grad3)" opacity="0.5"/>
+                      <rect x="240" y="170" width="50" height="50" rx="5" fill="url(#grad3)" opacity="0.5"/>
+                      <text x="200" y="270" text-anchor="middle" font-size="20" font-weight="bold" fill="#334155">数据处理</text>
+                    </svg>
+                  </div>
+                  <div class="carousel-caption">
+                    <h3>步骤 3: 数据处理</h3>
+                    <p>解析、清洗和转换采集的数据</p>
+                  </div>
+                </div>
+
+                <!-- 图片4: 数据存储 -->
+                <div class="carousel-item">
+                  <div class="carousel-image">
+                    <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                        <linearGradient id="grad4" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" style="stop-color:#30cfd0;stop-opacity:1" />
+                          <stop offset="100%" style="stop-color:#330867;stop-opacity:1" />
+                        </linearGradient>
+                      </defs>
+                      <rect width="400" height="300" fill="#f0f4f8"/>
+                      <ellipse cx="200" cy="100" rx="80" ry="20" fill="url(#grad4)" opacity="0.3"/>
+                      <rect x="120" y="100" width="160" height="80" fill="url(#grad4)" opacity="0.2"/>
+                      <ellipse cx="200" cy="180" rx="80" ry="20" fill="url(#grad4)" opacity="0.3"/>
+                      <text x="200" y="270" text-anchor="middle" font-size="20" font-weight="bold" fill="#334155">数据存储</text>
+                    </svg>
+                  </div>
+                  <div class="carousel-caption">
+                    <h3>步骤 4: 数据存储</h3>
+                    <p>将处理后的数据保存到数据库</p>
+                  </div>
+                </div>
+
+                <!-- 图片5: 数据分析 -->
+                <div class="carousel-item">
+                  <div class="carousel-image">
+                    <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                        <linearGradient id="grad5" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" style="stop-color:#a8edea;stop-opacity:1" />
+                          <stop offset="100%" style="stop-color:#fed6e3;stop-opacity:1" />
+                        </linearGradient>
+                      </defs>
+                      <rect width="400" height="300" fill="#f0f4f8"/>
+                      <polyline points="80,200 120,160 160,180 200,120 240,140 280,100 320,130"
+                                stroke="url(#grad5)" stroke-width="6" fill="none" stroke-linecap="round"/>
+                      <circle cx="80" cy="200" r="8" fill="url(#grad5)"/>
+                      <circle cx="120" cy="160" r="8" fill="url(#grad5)"/>
+                      <circle cx="160" cy="180" r="8" fill="url(#grad5)"/>
+                      <circle cx="200" cy="120" r="8" fill="url(#grad5)"/>
+                      <circle cx="240" cy="140" r="8" fill="url(#grad5)"/>
+                      <circle cx="280" cy="100" r="8" fill="url(#grad5)"/>
+                      <circle cx="320" cy="130" r="8" fill="url(#grad5)"/>
+                      <text x="200" y="270" text-anchor="middle" font-size="20" font-weight="bold" fill="#334155">数据分析</text>
+                    </svg>
+                  </div>
+                  <div class="carousel-caption">
+                    <h3>步骤 5: 数据分析</h3>
+                    <p>对采集的数据进行统计和分析</p>
+                  </div>
+                </div>
+
+                <!-- 图片6: 数据可视化 -->
+                <div class="carousel-item">
+                  <div class="carousel-image">
+                    <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                        <linearGradient id="grad6" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" style="stop-color:#ff9a9e;stop-opacity:1" />
+                          <stop offset="100%" style="stop-color:#fecfef;stop-opacity:1" />
+                        </linearGradient>
+                      </defs>
+                      <rect width="400" height="300" fill="#f0f4f8"/>
+                      <rect x="100" y="180" width="40" height="60" rx="5" fill="url(#grad6)" opacity="0.6"/>
+                      <rect x="160" y="140" width="40" height="100" rx="5" fill="url(#grad6)" opacity="0.7"/>
+                      <rect x="220" y="100" width="40" height="140" rx="5" fill="url(#grad6)" opacity="0.8"/>
+                      <rect x="280" y="120" width="40" height="120" rx="5" fill="url(#grad6)" opacity="0.7"/>
+                      <text x="200" y="270" text-anchor="middle" font-size="20" font-weight="bold" fill="#334155">数据可视化</text>
+                    </svg>
+                  </div>
+                  <div class="carousel-caption">
+                    <h3>步骤 6: 数据可视化</h3>
+                    <p>通过图表展示数据分析结果</p>
+                  </div>
+                </div>
+
+                <!-- 复制全部6个项目以实现完美无缝循环 -->
+                <div class="carousel-item">
+                  <div class="carousel-image">
+                    <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+                      <rect width="400" height="300" fill="#f0f4f8"/>
+                      <circle cx="200" cy="150" r="80" fill="url(#grad1)" opacity="0.2"/>
+                      <path d="M200 90 L200 210 M140 150 L260 150" stroke="url(#grad1)" stroke-width="8" stroke-linecap="round"/>
+                      <circle cx="200" cy="90" r="12" fill="url(#grad1)"/>
+                      <circle cx="200" cy="210" r="12" fill="url(#grad1)"/>
+                      <circle cx="140" cy="150" r="12" fill="url(#grad1)"/>
+                      <circle cx="260" cy="150" r="12" fill="url(#grad1)"/>
+                      <text x="200" y="270" text-anchor="middle" font-size="20" font-weight="bold" fill="#334155">数据采集</text>
+                    </svg>
+                  </div>
+                  <div class="carousel-caption">
+                    <h3>步骤 1: 数据采集</h3>
+                    <p>从 Lemmy 实例获取社区和帖子数据</p>
+                  </div>
+                </div>
+
+                <div class="carousel-item">
+                  <div class="carousel-image">
+                    <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+                      <rect width="400" height="300" fill="#f0f4f8"/>
+                      <rect x="50" y="80" width="120" height="140" rx="10" fill="url(#grad2)" opacity="0.3"/>
+                      <rect x="230" y="80" width="120" height="140" rx="10" fill="url(#grad2)" opacity="0.3"/>
+                      <path d="M170 150 L230 150" stroke="url(#grad2)" stroke-width="6" stroke-dasharray="10,5"/>
+                      <polygon points="230,150 220,145 220,155" fill="url(#grad2)"/>
+                      <text x="200" y="270" text-anchor="middle" font-size="20" font-weight="bold" fill="#334155">API 请求</text>
+                    </svg>
+                  </div>
+                  <div class="carousel-caption">
+                    <h3>步骤 2: API 请求</h3>
+                    <p>通过 RESTful API 与服务器通信</p>
+                  </div>
+                </div>
+
+                <div class="carousel-item">
+                  <div class="carousel-image">
+                    <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+                      <rect width="400" height="300" fill="#f0f4f8"/>
+                      <circle cx="200" cy="120" r="50" fill="url(#grad3)" opacity="0.3"/>
+                      <rect x="120" y="170" width="50" height="50" rx="5" fill="url(#grad3)" opacity="0.5"/>
+                      <rect x="180" y="170" width="50" height="50" rx="5" fill="url(#grad3)" opacity="0.5"/>
+                      <rect x="240" y="170" width="50" height="50" rx="5" fill="url(#grad3)" opacity="0.5"/>
+                      <text x="200" y="270" text-anchor="middle" font-size="20" font-weight="bold" fill="#334155">数据处理</text>
+                    </svg>
+                  </div>
+                  <div class="carousel-caption">
+                    <h3>步骤 3: 数据处理</h3>
+                    <p>解析、清洗和转换采集的数据</p>
+                  </div>
+                </div>
+
+                <div class="carousel-item">
+                  <div class="carousel-image">
+                    <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+                      <rect width="400" height="300" fill="#f0f4f8"/>
+                      <ellipse cx="200" cy="100" rx="80" ry="20" fill="url(#grad4)" opacity="0.3"/>
+                      <rect x="120" y="100" width="160" height="80" fill="url(#grad4)" opacity="0.2"/>
+                      <ellipse cx="200" cy="180" rx="80" ry="20" fill="url(#grad4)" opacity="0.3"/>
+                      <text x="200" y="270" text-anchor="middle" font-size="20" font-weight="bold" fill="#334155">数据存储</text>
+                    </svg>
+                  </div>
+                  <div class="carousel-caption">
+                    <h3>步骤 4: 数据存储</h3>
+                    <p>将处理后的数据保存到数据库</p>
+                  </div>
+                </div>
+
+                <div class="carousel-item">
+                  <div class="carousel-image">
+                    <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+                      <rect width="400" height="300" fill="#f0f4f8"/>
+                      <polyline points="80,200 120,160 160,180 200,120 240,140 280,100 320,130"
+                                stroke="url(#grad5)" stroke-width="6" fill="none" stroke-linecap="round"/>
+                      <circle cx="80" cy="200" r="8" fill="url(#grad5)"/>
+                      <circle cx="120" cy="160" r="8" fill="url(#grad5)"/>
+                      <circle cx="160" cy="180" r="8" fill="url(#grad5)"/>
+                      <circle cx="200" cy="120" r="8" fill="url(#grad5)"/>
+                      <circle cx="240" cy="140" r="8" fill="url(#grad5)"/>
+                      <circle cx="280" cy="100" r="8" fill="url(#grad5)"/>
+                      <circle cx="320" cy="130" r="8" fill="url(#grad5)"/>
+                      <text x="200" y="270" text-anchor="middle" font-size="20" font-weight="bold" fill="#334155">数据分析</text>
+                    </svg>
+                  </div>
+                  <div class="carousel-caption">
+                    <h3>步骤 5: 数据分析</h3>
+                    <p>对采集的数据进行统计和分析</p>
+                  </div>
+                </div>
+
+                <div class="carousel-item">
+                  <div class="carousel-image">
+                    <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+                      <rect width="400" height="300" fill="#f0f4f8"/>
+                      <rect x="100" y="180" width="40" height="60" rx="5" fill="url(#grad6)" opacity="0.6"/>
+                      <rect x="160" y="140" width="40" height="100" rx="5" fill="url(#grad6)" opacity="0.7"/>
+                      <rect x="220" y="100" width="40" height="140" rx="5" fill="url(#grad6)" opacity="0.8"/>
+                      <rect x="280" y="120" width="40" height="120" rx="5" fill="url(#grad6)" opacity="0.7"/>
+                      <text x="200" y="270" text-anchor="middle" font-size="20" font-weight="bold" fill="#334155">数据可视化</text>
+                    </svg>
+                  </div>
+                  <div class="carousel-caption">
+                    <h3>步骤 6: 数据可视化</h3>
+                    <p>通过图表展示数据分析结果</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </main>
+
+        <!-- 数据可视化标签页 -->
+        <main class="content tab-content" data-content="visualization">
+          <div class="charts-grid-full">
+            <!-- 发帖量趋势图 -->
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <svg class="title-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M3 3V21H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M18 9L13 14L9 10L3 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  每日发帖量趋势
+                </h3>
+                <div class="card-actions">
+                  <button class="btn-icon-only" id="btn-refresh-chart" title="刷新图表">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <path d="M1 4V10H7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M23 20V14H17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M20.49 9C19.9828 7.56678 19.1209 6.28536 17.9845 5.27542C16.8482 4.26548 15.4745 3.55976 13.9917 3.22426C12.5089 2.88875 10.9652 2.93434 9.50481 3.35677C8.04437 3.77921 6.71475 4.56471 5.64 5.64L1 10M23 14L18.36 18.36C17.2853 19.4353 15.9556 20.2208 14.4952 20.6432C13.0348 21.0657 11.4911 21.1112 10.0083 20.7757C8.52547 20.4402 7.1518 19.7345 6.01547 18.7246C4.87913 17.7146 4.01717 16.4332 3.51 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="card-body chart-body">
+                <div id="posts-per-day-chart"></div>
+              </div>
+            </div>
+
+            <!-- 社区帖子数量排行 -->
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <svg class="title-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  社区帖子数量 TOP 10
+                </h3>
+              </div>
+              <div class="card-body chart-body">
+                <div id="community-ranking-chart"></div>
+              </div>
+            </div>
+
+            <!-- 帖子热度分布 -->
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <svg class="title-icon" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                    <path d="M12 6V12L16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                  帖子热度分布（点赞数）
+                </h3>
+              </div>
+              <div class="card-body chart-body">
+                <div id="post-score-distribution-chart"></div>
+              </div>
+            </div>
+
+            <!-- 社区活跃度分析 -->
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <svg class="title-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M17 21V19C17 17.9391 16.5786 16.9217 15.8284 16.1716C15.0783 15.4214 14.0609 15 13 15H5C3.93913 15 2.92172 15.4214 2.17157 16.1716C1.42143 16.9217 1 17.9391 1 19V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="2"/>
+                    <path d="M23 21V19C22.9993 18.1137 22.7044 17.2528 22.1614 16.5523C21.6184 15.8519 20.8581 15.3516 20 15.13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M16 3.13C16.8604 3.35031 17.623 3.85071 18.1676 4.55232C18.7122 5.25392 19.0078 6.11683 19.0078 7.005C19.0078 7.89318 18.7122 8.75608 18.1676 9.45769C17.623 10.1593 16.8604 10.6597 16 10.88" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  社区活跃度 TOP 10
+                </h3>
+              </div>
+              <div class="card-body chart-body">
+                <div id="community-activity-chart"></div>
+              </div>
+            </div>
+
+            <!-- TOP作者排行榜 -->
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <svg class="title-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M16 21V5C16 4.46957 15.7893 3.96086 15.4142 3.58579C15.0391 3.21071 14.5304 3 14 3H10C9.46957 3 8.96086 3.21071 8.58579 3.58579C8.21071 3.96086 8 4.46957 8 5V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M16 3H18C18.5304 3 19.0391 3.21071 19.4142 3.58579C19.7893 3.96086 20 4.46957 20 5V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M8 3H6C5.46957 3 4.96086 3.21071 4.58579 3.58579C4.21071 3.96086 4 4.46957 4 5V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  TOP 作者排行榜
+                </h3>
+              </div>
+              <div class="card-body chart-body">
+                <div id="top-authors-chart"></div>
+              </div>
+            </div>
+
+            <!-- 内容类型分析 -->
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <svg class="title-icon" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5" stroke="currentColor" stroke-width="2"/>
+                    <path d="M21 15L16 10L5 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  内容类型分布
+                </h3>
+              </div>
+              <div class="card-body chart-body">
+                <div id="content-type-chart"></div>
+              </div>
+            </div>
+
+            <!-- 发帖时间热力图 -->
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <svg class="title-icon" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" stroke="currentColor" stroke-width="2"/>
+                    <line x1="16" y1="2" x2="16" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="8" y1="2" x2="8" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="3" y1="10" x2="21" y2="10" stroke="currentColor" stroke-width="2"/>
+                  </svg>
+                  发帖时间热力图
+                </h3>
+              </div>
+              <div class="card-body chart-body">
+                <div id="posting-time-heatmap"></div>
+              </div>
+            </div>
+
+            <!-- 社区规模分布 -->
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <svg class="title-icon" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+                    <circle cx="12" cy="5" r="2" stroke="currentColor" stroke-width="2"/>
+                    <circle cx="19" cy="12" r="2" stroke="currentColor" stroke-width="2"/>
+                    <circle cx="12" cy="19" r="2" stroke="currentColor" stroke-width="2"/>
+                    <circle cx="5" cy="12" r="2" stroke="currentColor" stroke-width="2"/>
+                  </svg>
+                  社区规模分布（气泡图）
+                </h3>
+              </div>
+              <div class="card-body chart-body">
+                <div id="community-size-chart"></div>
+              </div>
+            </div>
+
+            <!-- 帖子质量分析 -->
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <svg class="title-icon" viewBox="0 0 24 24" fill="none">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  帖子质量分析（点赞率 vs 评论数）
+                </h3>
+              </div>
+              <div class="card-body chart-body">
+                <div id="post-quality-chart"></div>
+              </div>
+            </div>
+
+            <!-- 3D 社区数据立体图 -->
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <svg class="title-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M21 16V8C20.9996 7.64927 20.9071 7.30481 20.7315 7.00116C20.556 6.69751 20.3037 6.44536 20 6.27L13 2.27C12.696 2.09446 12.3511 2.00205 12 2.00205C11.6489 2.00205 11.304 2.09446 11 2.27L4 6.27C3.69626 6.44536 3.44398 6.69751 3.26846 7.00116C3.09294 7.30481 3.00036 7.64927 3 8V16C3.00036 16.3507 3.09294 16.6952 3.26846 16.9988C3.44398 17.3025 3.69626 17.5546 4 17.73L11 21.73C11.304 21.9055 11.6489 21.9979 12 21.9979C12.3511 21.9979 12.696 21.9055 13 21.73L20 17.73C20.3037 17.5546 20.556 17.3025 20.7315 16.9988C20.9071 16.6952 20.9996 16.3507 21 16Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M3.27 6.96L12 12.01L20.73 6.96" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 22.08V12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  社区数据 3D 立体图
+                </h3>
+              </div>
+              <div class="card-body chart-body">
+                <div id="community-3d-chart"></div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <!-- 数据查询标签页 -->
+        <main class="content tab-content" data-content="query">
+          <div class="control-grid">
+            <!-- 查询社区数据 -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <svg class="title-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M17 21V19C17 17.9391 16.5786 16.9217 15.8284 16.1716C15.0783 15.4214 14.0609 15 13 15H5C3.93913 15 2.92172 15.4214 2.17157 16.1716C1.42143 16.9217 1 17.9391 1 19V21" stroke="currentColor" stroke-width="2"/>
+                    <circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="2"/>
+                  </svg>
+                  社区数据查询
+                </h3>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label>查询数量：</label>
+                  <input type="number" id="community-query-limit" value="20" min="1" max="100" />
+                  <button class="btn btn-primary" id="btn-query-communities">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none">
+                      <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2"/>
+                      <path d="M21 21L16.65 16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    查询社区
+                  </button>
+                </div>
+                <div id="community-query-result" class="query-result"></div>
+              </div>
+            </div>
+
+            <!-- 查询帖子数据 -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <svg class="title-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M14 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V8L14 2Z" stroke="currentColor" stroke-width="2"/>
+                  </svg>
+                  帖子数据查询
+                </h3>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label>查询数量：</label>
+                  <input type="number" id="post-query-limit" value="20" min="1" max="100" />
+                  <button class="btn btn-primary" id="btn-query-posts">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none">
+                      <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2"/>
+                      <path d="M21 21L16.65 16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    查询帖子
+                  </button>
+                </div>
+                <div id="post-query-result" class="query-result"></div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <main class="content tab-content" data-content="logs">
+          <div class="card logs-card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <svg class="title-icon" viewBox="0 0 24 24" fill="none">
+                  <path d="M14 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V8L14 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M14 2V8H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                系统运行日志
+              </h3>
+              <div class="card-actions">
+                <button class="btn-icon-only" id="btn-clear-logs" title="清空日志">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M3 6H5H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M19 6V20C19 20.5304 18.7893 21.0391 18.4142 21.4142C18.0391 21.7893 17.5304 22 17 22H7C6.46957 22 5.96086 21.7893 5.58579 21.4142C5.21071 21.0391 5 20.5304 5 20V6H19Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="card-body">
+              <p class="logs-desc">实时展示前端与后端交互的结果，便于观察采集与统计是否执行成功</p>
+              <div id="log-container" class="log-container"></div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

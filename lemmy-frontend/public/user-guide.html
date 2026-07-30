@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lemmy 数据可视化平台 - 使用说明</title>
+  <style>
+    :root {
+      --primary-color: #1677ff;
+      --success-color: #52c41a;
+      --warning-color: #faad14;
+      --error-color: #ff4d4f;
+      --text-primary: rgba(0, 0, 0, 0.88);
+      --text-secondary: rgba(0, 0, 0, 0.65);
+      --text-tertiary: rgba(0, 0, 0, 0.45);
+      --bg-body: #f0f2f5;
+      --bg-container: #ffffff;
+      --border-color: #d9d9d9;
+      --code-bg: #f5f5f5;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+        'Noto Sans', sans-serif, 'Microsoft YaHei', '微软雅黑';
+      line-height: 1.6;
+      color: var(--text-primary);
+      background: var(--bg-container);
+      padding: 0;
+      margin: 0;
+    }
+
+    .container {
+      min-height: 100vh;
+      background: var(--bg-container);
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--primary-color), #4096ff);
+      color: white;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 32px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .header p {
+      font-size: 16px;
+      opacity: 0.9;
+    }
+
+    .content {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 60px 80px;
+    }
+
+    .section {
+      margin-bottom: 40px;
+    }
+
+    h2 {
+      font-size: 24px;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary-color);
+    }
+
+    h3 {
+      font-size: 18px;
+      color: var(--text-primary);
+      margin: 20px 0 12px;
+      font-weight: 600;
+    }
+
+    h4 {
+      font-size: 16px;
+      color: var(--text-secondary);
+      margin: 16px 0 8px;
+      font-weight: 600;
+    }
+
+    p {
+      margin-bottom: 12px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+    }
+
+    ul, ol {
+      margin: 12px 0 12px 24px;
+      color: var(--text-secondary);
+    }
+
+    li {
+      margin-bottom: 8px;
+      line-height: 1.8;
+    }
+
+    .info-box {
+      padding: 16px 20px;
+      border-radius: 8px;
+      margin: 16px 0;
+      border-left: 4px solid;
+    }
+
+    .info-box.primary {
+      background: #e6f4ff;
+      border-color: var(--primary-color);
+      color: var(--primary-color);
+    }
+
+    .info-box.success {
+      background: #f6ffed;
+      border-color: var(--success-color);
+      color: var(--success-color);
+    }
+
+    .info-box.warning {
+      background: #fffbe6;
+      border-color: var(--warning-color);
+      color: var(--warning-color);
+    }
+
+    .info-box.error {
+      background: #fff2f0;
+      border-color: var(--error-color);
+      color: var(--error-color);
+    }
+
+    .code-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 16px;
+      margin: 16px 0;
+      overflow-x: auto;
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 16px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th {
+      background: #fafafa;
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--text-primary);
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f0f0f0;
+      color: var(--text-secondary);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .card {
+      background: #fafafa;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 16px 0;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      margin-right: 8px;
+    }
+
+    .badge.primary {
+      background: #e6f4ff;
+      color: var(--primary-color);
+    }
+
+    .badge.success {
+      background: #f6ffed;
+      color: var(--success-color);
+    }
+
+    .badge.warning {
+      background: #fffbe6;
+      color: var(--warning-color);
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin: 20px 0;
+    }
+
+    .feature-card {
+      background: white;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px;
+      transition: all 0.3s;
+    }
+
+    .feature-card:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .feature-icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+    }
+
+    .feature-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .feature-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .toc {
+      background: #fafafa;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 30px;
+    }
+
+    .toc-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+    }
+
+    .toc ul {
+      list-style: none;
+      margin: 0;
+    }
+
+    .toc li {
+      margin: 8px 0;
+    }
+
+    .toc a {
+      color: var(--primary-color);
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .toc a:hover {
+      color: #4096ff;
+      text-decoration: underline;
+    }
+
+    strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: 'Consolas', 'Monaco', monospace;
+      font-size: 13px;
+      color: #c7254e;
+    }
+
+    .footer {
+      background: #fafafa;
+      padding: 30px;
+      text-align: center;
+      color: var(--text-tertiary);
+      border-top: 1px solid var(--border-color);
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        padding: 30px 20px;
+      }
+
+      .header h1 {
+        font-size: 24px;
+      }
+
+      .content {
+        padding: 30px 20px;
+      }
+
+      .feature-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📖 数据采集使用说明</h1>
+      <p>Lemmy 社区数据采集功能详解</p>
+    </div>
+
+    <div class="content">
+      <!-- 目录 -->
+      <div class="toc">
+        <div class="toc-title">📑 目录</div>
+        <ul>
+          <li><a href="#lemmy">Lemmy 网站介绍</a></li>
+          <li><a href="#structure">数据结构层次</a></li>
+          <li><a href="#collection">采集逻辑详解</a></li>
+          <li><a href="#parameters">自定义参数说明</a></li>
+          <li><a href="#fields">采集字段说明</a></li>
+          <li><a href="#example">采集示例</a></li>
+        </ul>
+      </div>
+
+      <!-- Lemmy 介绍 -->
+      <div class="section" id="lemmy">
+        <h2>🌐 Lemmy 网站介绍</h2>
+
+        <h3>什么是 Lemmy？</h3>
+        <p><strong>Lemmy</strong> 是一个开源的联邦式社交媒体平台，类似于 Reddit。用户可以创建和加入不同的社区，在社区中发布帖子、评论和互动。</p>
+
+        <h3>我们采集的网站</h3>
+        <div class="info-box primary">
+          <strong>🔗 采集源</strong><br>
+          网站：<code>lemmy.world</code><br>
+          API 地址：<code>https://lemmy.world/api/v3/</code><br>
+          说明：这是 Lemmy 最大的实例之一，包含大量活跃社区和帖子
+        </div>
+      </div>
+
+      <!-- 数据结构 -->
+      <div class="section" id="structure">
+        <h2>🏗️ 数据结构层次</h2>
+
+        <p>Lemmy 的数据采用<strong>三层结构</strong>组织：</p>
+
+        <div class="feature-grid">
+          <div class="feature-card" style="background: #e6f4ff; border-color: #1677ff;">
+            <div class="feature-icon">1️⃣</div>
+            <div class="feature-title">第一层：社区 (Community)</div>
+            <div class="feature-desc">
+              • 类似 Reddit 的 subreddit<br>
+              • 例如：technology, news, memes<br>
+              • <strong>✅ 本项目采集</strong>
+            </div>
+          </div>
+
+          <div class="feature-card" style="background: #e6f4ff; border-color: #1677ff;">
+            <div class="feature-icon">2️⃣</div>
+            <div class="feature-title">第二层：帖子 (Post)</div>
+            <div class="feature-desc">
+              • 社区内的内容单元<br>
+              • 包含标题、正文、点赞数等<br>
+              • <strong>✅ 本项目采集</strong>
+            </div>
+          </div>
+
+          <div class="feature-card" style="background: #fff2f0; border-color: #ff4d4f;">
+            <div class="feature-icon">3️⃣</div>
+            <div class="feature-title">第三层：评论 (Comment)</div>
+            <div class="feature-desc">
+              • 帖子下的讨论内容<br>
+              • 支持嵌套回复<br>
+              • <strong>❌ 本项目不采集</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-box warning">
+          <strong>⚠️ 采集范围</strong><br>
+          本项目采集<strong>前两层</strong>数据：<br>
+          ✅ 第一层：<strong>社区 (Community)</strong><br>
+          ✅ 第二层：<strong>帖子 (Post)</strong><br>
+          ❌ 第三层：评论 (Comment) - 不采集
+        </div>
+
+        <h3>数据关系示意</h3>
+        <div class="code-block">
+<strong>Lemmy 实例</strong> (lemmy.world)
+    │
+    ├── <strong style="color: #1677ff;">社区 1: technology</strong> (77,254 订阅者)
+    │   ├── 帖子 1: "Google's AI wipes user's HDD" (115 点赞)
+    │   ├── 帖子 2: "ChatGPT is down" (257 点赞)
+    │   └── ... (共 16,784 个帖子)
+    │
+    ├── <strong style="color: #1677ff;">社区 2: news</strong> (33,365 订阅者)
+    │   ├── 帖子 1: "Breaking news..." (89 点赞)
+    │   ├── 帖子 2: "Latest update..." (156 点赞)
+    │   └── ... (共 33,738 个帖子)
+    │
+    └── <strong style="color: #1677ff;">社区 3: memes</strong> (18,220 订阅者)
+        ├── 帖子 1: "Funny meme" (234 点赞)
+        ├── 帖子 2: "Another meme" (178 点赞)
+        └── ... (共 8,008 个帖子)
+
+<strong style="color: #52c41a;">✅ 采集：</strong>社区信息 + 每个社区的帖子列表
+<strong style="color: #ff4d4f;">❌ 不采集：</strong>帖子下的评论
+        </div>
+      </div>
+
+      <!-- 数据采集逻辑 -->
+      <div class="section" id="collection">
+        <h2>🔄 采集逻辑详解</h2>
+
+        <h3>整体流程图</h3>
+        <div class="code-block">
+┌─────────────────────────────────────────────────────────────┐
+│  第一步：采集社区列表                                          │
+├─────────────────────────────────────────────────────────────┤
+│  循环：社区页数 (communityPages)                              │
+│    ├─ 第 1 页：调用 API 获取 20 个社区                        │
+│    ├─ 第 2 页：调用 API 获取 20 个社区                        │
+│    └─ ...                                                    │
+│  结果：获得 (社区页数 × 20) 个社区                            │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│  第二步：针对每个社区，采集帖子列表                             │
+├─────────────────────────────────────────────────────────────┤
+│  循环：遍历每个社区                                            │
+│    ├─ 社区 1:                                                │
+│    │   ├─ 第 1 页：调用 API 获取 20 个帖子                    │
+│    │   ├─ 第 2 页：调用 API 获取 20 个帖子                    │
+│    │   └─ ...（共 postPages 页）                             │
+│    ├─ 社区 2:                                                │
+│    │   └─ 同样采集 postPages 页                              │
+│    └─ ...                                                    │
+│  结果：每个社区获得 (帖子页数 × 20) 个帖子                    │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│  第三步：数据存储到 MySQL 数据库                               │
+├─────────────────────────────────────────────────────────────┤
+│  • 社区数据 → community 表                                    │
+│  • 帖子数据 → post 表                                         │
+│  • 使用 UPSERT 逻辑自动去重                                   │
+└─────────────────────────────────────────────────────────────┘
+        </div>
+
+        <h3>详细步骤说明</h3>
+
+        <div class="card">
+          <div class="card-title">📍 步骤 1：采集社区列表（第一层）</div>
+          <p><strong>API 接口：</strong><code>GET https://lemmy.world/api/v3/community/list</code></p>
+          <p><strong>请求参数：</strong></p>
+          <ul>
+            <li><code>page</code>: 页码（1, 2, 3, ...）</li>
+            <li><code>limit</code>: 每页数量（固定 20）</li>
+          </ul>
+          <p><strong>采集方式：</strong></p>
+          <ul>
+            <li>根据用户设置的<strong>社区页数</strong>参数，循环调用 API</li>
+            <li>例如：社区页数 = 2，则调用 page=1 和 page=2</li>
+            <li>每页返回 20 个社区，共获得 40 个社区</li>
+          </ul>
+          <p><strong>存储位置：</strong>MySQL <code>community</code> 表</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📍 步骤 2：采集帖子列表（第二层）</div>
+          <p><strong>API 接口：</strong><code>GET https://lemmy.world/api/v3/post/list</code></p>
+          <p><strong>请求参数：</strong></p>
+          <ul>
+            <li><code>community_id</code>: 社区 ID（从步骤 1 获得）</li>
+            <li><code>page</code>: 页码（1, 2, 3, ...）</li>
+            <li><code>limit</code>: 每页数量（固定 20）</li>
+          </ul>
+          <p><strong>采集方式：</strong></p>
+          <ul>
+            <li>遍历步骤 1 获得的<strong>每个社区</strong></li>
+            <li>对每个社区，根据<strong>帖子页数</strong>参数，循环调用 API</li>
+            <li>例如：帖子页数 = 2，则对每个社区调用 page=1 和 page=2</li>
+            <li>每个社区获得 40 个帖子（2页 × 20个/页）</li>
+          </ul>
+          <p><strong>存储位置：</strong>MySQL <code>post</code> 表</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📍 步骤 3：数据去重与存储</div>
+          <p><strong>去重逻辑（UPSERT）：</strong></p>
+          <ul>
+            <li>检查数据库中是否已存在该记录（根据 <code>lemmy_id</code> 判断）</li>
+            <li>如果<strong>已存在</strong>：更新记录（更新订阅数、点赞数等可能变化的字段）</li>
+            <li>如果<strong>不存在</strong>：插入新记录</li>
+          </ul>
+          <p><strong>优点：</strong></p>
+          <ul>
+            <li>避免重复数据</li>
+            <li>支持增量更新</li>
+            <li>可以多次运行采集，不会产生重复记录</li>
+          </ul>
+        </div>
+
+        <h3>层层递进的采集方式</h3>
+        <div class="info-box primary">
+          <strong>🔄 采集顺序</strong><br><br>
+          <strong>1. 先广度，后深度</strong><br>
+          • 第一步：广度采集 → 获取多个社区（横向扩展）<br>
+          • 第二步：深度采集 → 进入每个社区采集帖子（纵向深入）<br><br>
+
+          <strong>2. 分页采集</strong><br>
+          • 社区列表分页：通过 <code>communityPages</code> 控制采集多少页社区<br>
+          • 帖子列表分页：通过 <code>postPages</code> 控制每个社区采集多少页帖子<br><br>
+
+          <strong>3. 并发处理</strong><br>
+          • 多个社区的帖子采集可以并发进行<br>
+          • 提高采集效率<br>
+          • 后端自动处理并发控制
+        </div>
+      </div>
+
+      <!-- 自定义参数 -->
+      <div class="section" id="parameters">
+        <h2>⚙️ 自定义采集参数说明</h2>
+
+        <h3>两个核心参数</h3>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="feature-icon">1️⃣</div>
+            <div class="feature-title">社区页数 (communityPages)</div>
+            <div class="feature-desc">
+              <strong>作用：</strong>控制采集多少页社区列表<br>
+              <strong>默认值：</strong>2 页<br>
+              <strong>范围：</strong>1-10 页<br>
+              <strong>计算：</strong>社区数 = 页数 × 20
+            </div>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">2️⃣</div>
+            <div class="feature-title">帖子页数 (postPages)</div>
+            <div class="feature-desc">
+              <strong>作用：</strong>控制每个社区采集多少页帖子<br>
+              <strong>默认值：</strong>2 页<br>
+              <strong>范围：</strong>1-10 页<br>
+              <strong>计算：</strong>每社区帖子数 = 页数 × 20
+            </div>
+          </div>
+        </div>
+
+        <h3>采集量计算公式</h3>
+        <div class="code-block">
+<strong>总社区数</strong> = 社区页数 × 20
+
+<strong>总帖子数</strong> = 总社区数 × 帖子页数 × 20
+           = 社区页数 × 20 × 帖子页数 × 20
+           = 社区页数 × 帖子页数 × 400
+
+<strong>示例计算：</strong>
+• 社区页数=1, 帖子页数=1
+  → 社区：1×20 = 20 个
+  → 帖子：20×1×20 = 400 个
+
+• 社区页数=2, 帖子页数=2 (默认)
+  → 社区：2×20 = 40 个
+  → 帖子：40×2×20 = 1600 个
+
+• 社区页数=5, 帖子页数=5
+  → 社区：5×20 = 100 个
+  → 帖子：100×5×20 = 10000 个
+        </div>
+
+        <h3>参数选择建议</h3>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>场景</th>
+                <th>社区页数</th>
+                <th>帖子页数</th>
+                <th>预计数据量</th>
+                <th>耗时</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>快速测试</strong></td>
+                <td>1</td>
+                <td>1</td>
+                <td>20 社区 + 400 帖子</td>
+                <td>~10-20 秒</td>
+              </tr>
+              <tr>
+                <td><strong>日常使用</strong></td>
+                <td>2</td>
+                <td>2</td>
+                <td>40 社区 + 1600 帖子</td>
+                <td>~30-60 秒</td>
+              </tr>
+              <tr>
+                <td><strong>中等规模</strong></td>
+                <td>3</td>
+                <td>3</td>
+                <td>60 社区 + 3600 帖子</td>
+                <td>~1-2 分钟</td>
+              </tr>
+              <tr>
+                <td><strong>大规模采集</strong></td>
+                <td>5</td>
+                <td>5</td>
+                <td>100 社区 + 10000 帖子</td>
+                <td>~2-5 分钟</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="info-box warning">
+          <strong>⚠️ 注意事项</strong><br>
+          • 页数越大，采集时间越长，请耐心等待<br>
+          • 网络连接到 lemmy.world 可能较慢<br>
+          • 避免频繁大量采集，可能被 API 限流<br>
+          • 建议首次使用小参数测试（1×1）
+        </div>
+      </div>
+
+      <!-- 采集字段 -->
+      <div class="section" id="fields">
+        <h2>📋 采集字段说明</h2>
+
+        <h3>社区 (Community) 字段</h3>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>字段名</th>
+                <th>说明</th>
+                <th>示例</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>lemmy_id</code></td>
+                <td>Lemmy 平台的社区唯一 ID</td>
+                <td>2478</td>
+              </tr>
+              <tr>
+                <td><code>name</code></td>
+                <td>社区的唯一标识名称</td>
+                <td>"technology"</td>
+              </tr>
+              <tr>
+                <td><code>title</code></td>
+                <td>社区的显示标题</td>
+                <td>"Technology"</td>
+              </tr>
+              <tr>
+                <td><code>description</code></td>
+                <td>社区的详细描述</td>
+                <td>"讨论最新科技动态"</td>
+              </tr>
+              <tr>
+                <td><code>subscriber_count</code></td>
+                <td>社区的订阅者数量</td>
+                <td>77254</td>
+              </tr>
+              <tr>
+                <td><code>posts_count</code></td>
+                <td>社区的帖子总数</td>
+                <td>16784</td>
+              </tr>
+              <tr>
+                <td><code>comments_count</code></td>
+                <td>社区的评论总数</td>
+                <td>735420</td>
+              </tr>
+              <tr>
+                <td><code>users_active_day</code> <span class="badge primary">新增</span></td>
+                <td>日活跃用户数</td>
+                <td>3323</td>
+              </tr>
+              <tr>
+                <td><code>users_active_week</code> <span class="badge primary">新增</span></td>
+                <td>周活跃用户数</td>
+                <td>7938</td>
+              </tr>
+              <tr>
+                <td><code>users_active_month</code> <span class="badge primary">新增</span></td>
+                <td>月活跃用户数</td>
+                <td>14082</td>
+              </tr>
+              <tr>
+                <td><code>nsfw</code> <span class="badge primary">新增</span></td>
+                <td>是否为成人内容社区</td>
+                <td>false</td>
+              </tr>
+              <tr>
+                <td><code>removed</code> <span class="badge primary">新增</span></td>
+                <td>是否被移除</td>
+                <td>false</td>
+              </tr>
+              <tr>
+                <td><code>deleted</code> <span class="badge primary">新增</span></td>
+                <td>是否被删除</td>
+                <td>false</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>帖子 (Post) 字段</h3>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>字段名</th>
+                <th>说明</th>
+                <th>示例</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>lemmy_id</code></td>
+                <td>Lemmy 平台的帖子唯一 ID</td>
+                <td>39670844</td>
+              </tr>
+              <tr>
+                <td><code>community_id</code></td>
+                <td>所属社区的 ID（外键）</td>
+                <td>2478</td>
+              </tr>
+              <tr>
+                <td><code>author_id</code> <span class="badge primary">新增</span></td>
+                <td>作者的用户 ID</td>
+                <td>7375074</td>
+              </tr>
+              <tr>
+                <td><code>author_name</code></td>
+                <td>帖子作者的用户名</td>
+                <td>"theHRguy"</td>
+              </tr>
+              <tr>
+                <td><code>title</code></td>
+                <td>帖子标题</td>
+                <td>"Google's AI wipes user's HDD"</td>
+              </tr>
+              <tr>
+                <td><code>body_summary</code></td>
+                <td>帖子内容摘要（前500字符）</td>
+                <td>"Today Google released..."</td>
+              </tr>
+              <tr>
+                <td><code>url</code> <span class="badge primary">新增</span></td>
+                <td>外部链接地址</td>
+                <td>"https://example.com/..."</td>
+              </tr>
+              <tr>
+                <td><code>thumbnail_url</code> <span class="badge primary">新增</span></td>
+                <td>缩略图链接</td>
+                <td>"https://lemmy.world/pictrs/..."</td>
+              </tr>
+              <tr>
+                <td><code>score</code></td>
+                <td>帖子的点赞数（净值）</td>
+                <td>112</td>
+              </tr>
+              <tr>
+                <td><code>upvotes</code> <span class="badge primary">新增</span></td>
+                <td>点赞数</td>
+                <td>115</td>
+              </tr>
+              <tr>
+                <td><code>downvotes</code> <span class="badge primary">新增</span></td>
+                <td>踩数</td>
+                <td>3</td>
+              </tr>
+              <tr>
+                <td><code>comments_count</code></td>
+                <td>帖子的评论数量</td>
+                <td>23</td>
+              </tr>
+              <tr>
+                <td><code>published_at</code></td>
+                <td>帖子发布时间</td>
+                <td>2025-12-03 16:04:59</td>
+              </tr>
+              <tr>
+                <td><code>locked</code> <span class="badge primary">新增</span></td>
+                <td>是否锁定（禁止评论）</td>
+                <td>false</td>
+              </tr>
+              <tr>
+                <td><code>featured_community</code> <span class="badge primary">新增</span></td>
+                <td>是否社区置顶</td>
+                <td>false</td>
+              </tr>
+              <tr>
+                <td><code>featured_local</code> <span class="badge primary">新增</span></td>
+                <td>是否本地置顶</td>
+                <td>false</td>
+              </tr>
+              <tr>
+                <td><code>nsfw</code> <span class="badge primary">新增</span></td>
+                <td>是否为成人内容</td>
+                <td>false</td>
+              </tr>
+              <tr>
+                <td><code>removed</code> <span class="badge primary">新增</span></td>
+                <td>是否被移除</td>
+                <td>false</td>
+              </tr>
+              <tr>
+                <td><code>deleted</code> <span class="badge primary">新增</span></td>
+                <td>是否被删除</td>
+                <td>false</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="info-box success">
+          <strong>🎉 v0.2.0 新增字段</strong><br>
+          本次更新新增了 <strong>21 个字段</strong>，大幅增强数据挖掘能力：<br><br>
+          <strong>社区字段：</strong>活跃度指标（日/周/月活跃用户）、状态标记<br>
+          <strong>帖子字段：</strong>作者信息、内容类型、详细互动数据、状态标记<br><br>
+          这些新字段支持更深入的数据分析和可视化！
+        </div>
+
+        <div class="info-box primary">
+          <strong>💡 字段说明</strong><br>
+          • <code>score</code> = <code>upvotes</code> - <code>downvotes</code>（点赞净值）<br>
+          • <code>url</code> 和 <code>thumbnail_url</code> 用于区分内容类型（链接/图片/文本）<br>
+          • <code>featured_*</code> 字段标识置顶帖子，通常质量较高<br>
+          • 状态字段（<code>locked</code>, <code>removed</code>, <code>deleted</code>）用于内容审核分析
+        </div>
+      </div>
+
+      <!-- 采集示例 -->
+      <div class="section" id="example">
+        <h2>📝 采集示例</h2>
+
+        <h3>示例 1：快速测试（最小参数）</h3>
+        <div class="card">
+          <div class="card-title">参数设置</div>
+          <p>• 社区页数：<strong>1</strong></p>
+          <p>• 帖子页数：<strong>1</strong></p>
+        </div>
+        <div class="card">
+          <div class="card-title">采集过程</div>
+          <ol>
+            <li>调用 API 获取第 1 页社区列表 → 获得 20 个社区</li>
+            <li>对这 20 个社区，每个采集第 1 页帖子 → 每个社区 20 个帖子</li>
+            <li>总计：20 个社区 + 400 个帖子</li>
+          </ol>
+        </div>
+        <div class="card">
+          <div class="card-title">预期结果</div>
+          <p>✅ 采集完成：成功采集 20 个社区，400 个帖子</p>
+          <p>⏱️ 耗时：约 10-20 秒</p>
+        </div>
+
+        <h3>示例 2：默认参数</h3>
+        <div class="card">
+          <div class="card-title">参数设置</div>
+          <p>• 社区页数：<strong>2</strong></p>
+          <p>• 帖子页数：<strong>2</strong></p>
+        </div>
+        <div class="card">
+          <div class="card-title">采集过程</div>
+          <ol>
+            <li>调用 API 获取第 1-2 页社区列表 → 获得 40 个社区</li>
+            <li>对这 40 个社区，每个采集第 1-2 页帖子 → 每个社区 40 个帖子</li>
+            <li>总计：40 个社区 + 1600 个帖子</li>
+          </ol>
+        </div>
+        <div class="card">
+          <div class="card-title">预期结果</div>
+          <p>✅ 采集完成：成功采集 40 个社区，1600 个帖子</p>
+          <p>⏱️ 耗时：约 30-60 秒</p>
+        </div>
+
+        <h3>示例 3：大规模采集</h3>
+        <div class="card">
+          <div class="card-title">参数设置</div>
+          <p>• 社区页数：<strong>5</strong></p>
+          <p>• 帖子页数：<strong>5</strong></p>
+        </div>
+        <div class="card">
+          <div class="card-title">采集过程</div>
+          <ol>
+            <li>调用 API 获取第 1-5 页社区列表 → 获得 100 个社区</li>
+            <li>对这 100 个社区，每个采集第 1-5 页帖子 → 每个社区 100 个帖子</li>
+            <li>总计：100 个社区 + 10000 个帖子</li>
+          </ol>
+        </div>
+        <div class="card">
+          <div class="card-title">预期结果</div>
+          <p>✅ 采集完成：成功采集 100 个社区，10000 个帖子</p>
+          <p>⏱️ 耗时：约 2-5 分钟</p>
+        </div>
+
+        <div class="info-box success">
+          <strong>✨ 使用建议</strong><br>
+          • 首次使用建议从<strong>示例 1</strong>开始，快速验证功能<br>
+          • 日常使用推荐<strong>示例 2</strong>的默认参数<br>
+          • 需要大量数据时再使用<strong>示例 3</strong>的大参数<br>
+          • 采集完成后可以多次运行，数据会自动去重更新
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footer">
+      <p>Lemmy 数据可视化平台 v0.2.0</p>
+      <p>基于 Scala + TypeScript 开发</p>
+      <p style="margin-top: 10px;">© 2025 - 祝使用愉快！🎉</p>
+    </div>
+  </div>
+</body>
+</html>

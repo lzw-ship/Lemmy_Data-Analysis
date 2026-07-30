@@ -1,0 +1,21 @@
+{
+  "name": "lemmy-frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@types/three": "^0.181.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.4"
+  },
+  "dependencies": {
+    "echarts": "^5.5.1",
+    "echarts-gl": "^2.0.9",
+    "three": "^0.181.2"
+  }
+}
